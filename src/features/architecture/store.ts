@@ -37,6 +37,7 @@ export interface ArchitectureUiState {
   showSecurityLabels: boolean;
   showAssumptions: boolean;
   showGrid: boolean;
+  showMiniMap: boolean;
 }
 
 interface GenerationResultLike {
@@ -79,6 +80,7 @@ interface ArchitectureWorkspaceState {
   toggleSecurityLabels: () => void;
   toggleAssumptions: () => void;
   toggleGrid: () => void;
+  toggleMiniMap: () => void;
   clearNodeOverrides: () => void;
   setNodePosition: (id: string, position: XYPosition) => void;
   applyGenerationResult: (result: GenerationResultLike, prompt: string) => void;
@@ -189,6 +191,7 @@ export const useArchitectureStore = create<ArchitectureWorkspaceState>()(
           showSecurityLabels: true,
           showAssumptions: true,
           showGrid: true,
+          showMiniMap: false,
         },
         nodePositionOverrides: {},
         jsonEditorValue: formatSpec(initialSnapshot.spec),
@@ -230,6 +233,10 @@ export const useArchitectureStore = create<ArchitectureWorkspaceState>()(
         toggleGrid: () =>
           set((state) => ({
             ui: { ...state.ui, showGrid: !state.ui.showGrid },
+          })),
+        toggleMiniMap: () =>
+          set((state) => ({
+            ui: { ...state.ui, showMiniMap: !state.ui.showMiniMap },
           })),
         clearNodeOverrides: () =>
           set((state) => ({

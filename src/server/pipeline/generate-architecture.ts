@@ -1,7 +1,13 @@
 import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
 
-import { FIXTURE_SPECS, ragChatbotSpec, saasAwsSpec } from "@/examples/specs/library";
+import {
+  FIXTURE_SPECS,
+  enterpriseAiAgentPlatformSpec,
+  enterpriseAiSupportSpec,
+  ragChatbotSpec,
+  saasAwsSpec,
+} from "@/examples/specs/library";
 import { analyzeArchitectureSpec } from "@/features/architecture/validate";
 import {
   architectureSpecSchema,
@@ -64,6 +70,31 @@ function cloneFixture(spec: ArchitectureSpec): ArchitectureSpec {
 
 function pickFixture(prompt: string) {
   const normalized = prompt.toLowerCase();
+
+  if (
+    normalized.includes("agent platform") ||
+    normalized.includes("developer productivity") ||
+    normalized.includes("mcp gateway") ||
+    normalized.includes("tool gateway") ||
+    normalized.includes("approval-service") ||
+    normalized.includes("google drive") ||
+    normalized.includes("notion") ||
+    normalized.includes("github")
+  ) {
+    return cloneFixture(enterpriseAiAgentPlatformSpec);
+  }
+
+  if (
+    normalized.includes("customer support") ||
+    normalized.includes("workflow automation") ||
+    normalized.includes("intercom") ||
+    normalized.includes("zendesk") ||
+    normalized.includes("agent dashboard") ||
+    normalized.includes("salesforce") ||
+    normalized.includes("whatsapp")
+  ) {
+    return cloneFixture(enterpriseAiSupportSpec);
+  }
 
   if (normalized.includes("rag") || normalized.includes("vector") || normalized.includes("embedding")) {
     return cloneFixture(ragChatbotSpec);
@@ -233,7 +264,6 @@ export async function generateArchitectureFromPrompt(
   }
 
   const fixture = pickFixture(request.prompt);
-  fixture.metadata.title = request.existingSpec?.metadata.title || fixture.metadata.title;
   const analyzed = analyzeArchitectureSpec(
     addDemoWarning(
       fixture,

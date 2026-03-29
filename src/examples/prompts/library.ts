@@ -11,6 +11,71 @@ export interface ExamplePrompt {
 
 export const EXAMPLE_PROMPTS: ExamplePrompt[] = [
   {
+    id: "enterprise-ai-support",
+    title: "Enterprise AI Support",
+    description:
+      "Cloudflare, Vercel, API Gateway, EKS, SQS, EventBridge, PostgreSQL, Redis, OpenAI, Slack, Salesforce, Jira, Stripe, Datadog.",
+    diagramType: "saas-app",
+    tags: ["AWS", "Enterprise", "AI", "Security"],
+    prompt: `Generate a modern, production-grade AWS-focused architecture diagram for a multi-tenant enterprise AI customer support and workflow automation SaaS platform.
+
+Customers use it to chat with an AI support assistant, search enterprise knowledge bases, summarize tickets, automate workflows, escalate to humans, and integrate with third-party tools like Slack, Salesforce, Jira, email, and payments.
+
+Show these layers clearly with trust boundaries, subnet boundaries, and directional arrows:
+- Users and channels: browser users, mobile users, support agents/admin dashboard, website chat widget, Slack, email webhook, and WhatsApp webhook
+- Edge and frontend: Cloudflare for DNS/CDN/WAF/bot protection/rate limiting in front of Vercel hosting a separate marketing site and authenticated product app
+- Identity and auth: enterprise SSO/SAML/OAuth provider, JWT/session validation, RBAC, and service-to-service auth
+- AWS networking and security: one VPC, public and private subnets across multiple AZs, API Gateway, NAT gateway, Palo Alto VM-Series egress inspection, IAM and security groups
+- Application services on EKS: auth-service, chat-service, ticket-service, workflow-service, ingestion-service, notification-service, billing-service, admin-service
+- AI and orchestration: chat orchestration, prompt management, conversation memory, RAG retrieval, guardrails/policy checks, workflow tool calling, fallback to human escalation
+- Data and storage: PostgreSQL, Redis, S3, vector search using pgvector or a realistic equivalent, centralized audit/event storage
+- Async systems: SQS, EventBridge, workers for ingestion, summarization, webhooks, notifications, and reporting
+- External systems: OpenAI API, Salesforce, Slack, Jira, email provider, Stripe, Datadog
+
+Show these important flows:
+- browser -> Cloudflare -> Vercel app -> API Gateway -> backend services
+- chat request -> retrieval -> Redis/Postgres/vector search -> OpenAI -> response
+- upload -> S3 -> queue/event -> worker -> embeddings/vector index update
+- AI escalation -> ticket-service -> agent dashboard
+- webhook ingress into the ingestion/API layer
+
+Use left-to-right layout, orthogonal connectors, public/edge/frontend/private/data/external boundaries, and label key protocols like HTTPS, webhook, async events, internal RPC, DB queries, cache lookups, and TLS. Prefer conservative assumptions and mark them explicitly.`,
+  },
+  {
+    id: "enterprise-ai-agent-platform",
+    title: "Enterprise AI Agent Platform",
+    description:
+      "Cloudflare, Vercel, API Gateway, EKS, Lambda, approvals, MCP gateway, secure connectors, PostgreSQL, Redis, OpenAI, GitHub, Drive, Notion, Jira, Salesforce, Datadog.",
+    diagramType: "saas-app",
+    tags: ["Agents", "AWS", "Enterprise", "Approvals"],
+    prompt: `Generate a state-of-the-art, production-grade, AWS-focused architecture diagram for a multi-tenant enterprise AI agent platform used by large companies to automate internal workflows, assist employees, and securely interact with enterprise systems.
+
+Users use this platform to chat with AI agents, search internal knowledge bases, summarize documents, create reports, trigger workflows, query systems like Jira, Salesforce, Slack, Google Drive, GitHub, and Notion, run multi-step agent tasks with approvals, and execute tool calls safely inside enterprise policy boundaries.
+
+Show these major areas clearly with a left-to-right layout, trust boundaries, subnet boundaries, and directional arrows:
+- Users and clients: enterprise employees on web, mobile users, admin/security admins, and separate surfaces for marketing site, authenticated app, and admin console
+- Edge and frontend: Cloudflare in front of Vercel for DNS, CDN, WAF, bot protection, DDoS protection, rate limiting, and edge caching
+- Identity and access: enterprise SSO / SAML / OAuth / OIDC, session handling, JWT validation, RBAC, service auth, tenant isolation, and API key support
+- AWS networking and security: one main VPC, public ingress subnet, private control plane subnet, private execution subnet, private data subnet, NAT gateway, Palo Alto VM-Series egress inspection, IAM, security groups, KMS, and Secrets Manager
+- Core services: auth-service, workspace-service, agent-service, conversation-service, workflow-service, connector-service, policy-service, approval-service, audit-service, billing-service, admin-service, notification-service
+- Agent layer: agent orchestrator, prompt and policy layer, conversation memory, retrieval / RAG, tool registry, MCP or tool gateway, execution planner, human approval checkpoints, read-only and write-capable execution paths, moderation and guardrails
+- Execution plane: short-lived Lambda tasks, isolated long-running runners, browser automation workers, document processing workers, queue-driven execution
+- Data layer: PostgreSQL, Redis, S3, semantic retrieval using pgvector or a realistic equivalent, and audit or event storage
+- Async systems: SQS and EventBridge for connector sync, document ingestion, embeddings generation, report generation, notification fanout, scheduled jobs, webhook processing, and approval handling
+- External systems: OpenAI API, Slack, Jira, Salesforce, GitHub, Google Drive, Notion, email provider, and calendar provider
+- Security and observability: policy engine, approval checkpoints, audit logging, abuse prevention, prompt injection defenses, Datadog, and centralized operational visibility
+
+Show these flows:
+- browser -> Cloudflare -> Vercel app -> API Gateway -> conversation-service -> agent orchestrator -> retrieval / memory / policy -> OpenAI API -> streaming response back to user
+- tool execution from agent request -> policy-service -> approval-service if needed -> MCP / tool gateway -> sandbox runner / connector-service -> external SaaS system -> result back to orchestrator
+- document ingestion from upload -> API -> S3 -> queue / event -> document worker -> embeddings or index update
+- connector sync from webhook or scheduled sync -> API or worker -> queue -> connector-service -> Postgres / retrieval index / audit logs
+- sensitive write action -> policy evaluation -> optional human approval -> isolated execution -> audit logging -> final status back to UI
+- admin oversight from admin console -> audit-service / policy-service / connector-service
+
+Use orthogonal connectors, clear separation between public edge, frontend, control plane, execution plane, data plane, security plane, and external integrations. Label important protocols like HTTPS, SSE or WebSocket, internal RPC, DB queries, cache lookups, async events, and webhook ingestion. Prefer conservative assumptions and mark them explicitly.`,
+  },
+  {
     id: "saas-aws",
     title: "SaaS on AWS",
     description: "Cloudflare, ALB, EKS, Redis, Postgres, S3, Kafka, Stripe, OpenAI, Datadog.",

@@ -34,6 +34,8 @@ export function TopBar({
   onExportJson,
   onExportMermaid,
   onExportPng,
+  onExportJpeg,
+  onExportWebp,
   onExportSvg,
 }: {
   title: string;
@@ -48,6 +50,8 @@ export function TopBar({
   onExportJson: () => void;
   onExportMermaid: () => void;
   onExportPng: () => void;
+  onExportJpeg: () => void;
+  onExportWebp: () => void;
   onExportSvg: () => void;
 }) {
   const { resolvedTheme, setTheme } = useTheme();
@@ -107,6 +111,8 @@ export function TopBar({
             <DropdownMenuItem onClick={onExportJson}>Export spec JSON</DropdownMenuItem>
             <DropdownMenuItem onClick={onExportMermaid}>Export Mermaid</DropdownMenuItem>
             <DropdownMenuItem onClick={onExportPng}>Export PNG</DropdownMenuItem>
+            <DropdownMenuItem onClick={onExportJpeg}>Export JPEG</DropdownMenuItem>
+            <DropdownMenuItem onClick={onExportWebp}>Export WebP</DropdownMenuItem>
             <DropdownMenuItem onClick={onExportSvg}>Export SVG</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

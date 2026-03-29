@@ -195,19 +195,23 @@ function CanvasScene({
         }}
       >
         {ui.showGrid ? <Background gap={24} size={1} color="var(--grid-color)" /> : null}
-        <MiniMap
-          pannable
-          zoomable
-          className="!rounded-[24px] !border !border-[var(--panel-border)] !bg-[var(--panel-bg)] !shadow-[0_18px_42px_rgba(15,23,42,0.12)]"
-          nodeColor="rgba(37,99,235,0.38)"
-          maskColor="rgba(15,23,42,0.06)"
-        />
+        {ui.showMiniMap ? (
+          <MiniMap
+            pannable
+            zoomable
+            className="!rounded-[24px] !border !border-[var(--panel-border)] !bg-[var(--panel-bg)] !shadow-[0_18px_42px_rgba(15,23,42,0.12)]"
+            nodeColor="rgba(37,99,235,0.38)"
+            maskColor="rgba(15,23,42,0.06)"
+          />
+        ) : null}
         <Controls className="rf-controls" showInteractive={false} />
-        <Panel position="top-right" className="pointer-events-none pr-4 pt-4">
-          <div className="rounded-full border border-[var(--panel-border)] bg-[var(--panel-bg)]/88 px-3 py-2 text-xs text-[var(--text-soft)] shadow-[0_14px_32px_rgba(15,23,42,0.12)] backdrop-blur">
-            {layoutReady ? "Deterministic layout ready" : "Laying out graph..."}
-          </div>
-        </Panel>
+        {!layoutReady ? (
+          <Panel position="top-right" className="pointer-events-none pr-4 pt-4">
+            <div className="rounded-full border border-[var(--panel-border)] bg-[var(--panel-bg)]/88 px-3 py-2 text-xs text-[var(--text-soft)] shadow-[0_14px_32px_rgba(15,23,42,0.12)] backdrop-blur">
+              Laying out graph...
+            </div>
+          </Panel>
+        ) : null}
       </ReactFlow>
     </div>
   );

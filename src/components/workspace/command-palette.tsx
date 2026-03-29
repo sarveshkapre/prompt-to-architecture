@@ -22,6 +22,7 @@ export function CommandPalette({
   const clearNodeOverrides = useArchitectureStore((state) => state.clearNodeOverrides);
   const toggleProtocols = useArchitectureStore((state) => state.toggleProtocols);
   const toggleSecurityLabels = useArchitectureStore((state) => state.toggleSecurityLabels);
+  const toggleMiniMap = useArchitectureStore((state) => state.toggleMiniMap);
   const [query, setQuery] = useState("");
 
   const actions = useMemo(
@@ -34,12 +35,14 @@ export function CommandPalette({
       { id: "external", label: "Add external API node", run: () => addNode("external-api") },
       { id: "toggle-protocols", label: "Toggle protocols", run: toggleProtocols },
       { id: "toggle-security", label: "Toggle security labels", run: toggleSecurityLabels },
+      { id: "toggle-minimap", label: "Toggle minimap", run: toggleMiniMap },
     ],
     [
       addBoundary,
       addNode,
       clearNodeOverrides,
       onGenerate,
+      toggleMiniMap,
       toggleProtocols,
       toggleSecurityLabels,
     ],

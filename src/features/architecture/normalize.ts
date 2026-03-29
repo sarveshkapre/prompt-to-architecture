@@ -93,19 +93,58 @@ function resolveIconKey(node: ArchitectureNode): IconKey {
   }
 
   const vendor = node.vendor?.toLowerCase();
-  const label = `${node.label} ${node.subtype ?? ""}`.toLowerCase();
+  const label = `${node.label} ${node.shortLabel ?? ""} ${node.subtype ?? ""}`.toLowerCase();
 
   if (vendor === "aws" && label.includes("alb")) {
     return "aws.alb";
   }
+  if (vendor === "aws" && label.includes("api gateway")) {
+    return "aws.api-gateway";
+  }
+  if (vendor === "aws" && label.includes("lambda")) {
+    return "aws.lambda";
+  }
   if (vendor === "aws" && label.includes("eks")) {
     return "aws.eks";
+  }
+  if (vendor === "aws" && label.includes("eventbridge")) {
+    return "aws.eventbridge";
+  }
+  if (vendor === "aws" && label.includes("sqs")) {
+    return "aws.sqs";
+  }
+  if (vendor === "aws" && label.includes("nat gateway")) {
+    return "aws.nat-gateway";
+  }
+  if (vendor === "aws" && label.includes("secrets")) {
+    return "aws.secrets-manager";
+  }
+  if (vendor === "aws" && label.includes("kms")) {
+    return "aws.kms";
+  }
+  if (vendor === "aws" && label.includes("cloudwatch")) {
+    return "aws.cloudwatch";
+  }
+  if (vendor === "aws" && label.includes("cloudtrail")) {
+    return "aws.cloudtrail";
+  }
+  if (vendor === "aws" && label.includes("waf")) {
+    return "aws.waf";
+  }
+  if (vendor === "aws" && label.includes("shield")) {
+    return "aws.shield";
+  }
+  if (vendor === "aws" && label.includes("vpc")) {
+    return "aws.vpc";
   }
   if (vendor === "aws" && (label.includes("rds") || label.includes("postgres"))) {
     return "aws.rds.postgres";
   }
   if (vendor === "aws" && label.includes("s3")) {
     return "aws.s3";
+  }
+  if (vendor?.includes("vercel") || label.includes("vercel")) {
+    return "vercel";
   }
   if (vendor?.includes("palo") || label.includes("palo alto")) {
     return "paloalto.firewall";
@@ -118,6 +157,60 @@ function resolveIconKey(node: ArchitectureNode): IconKey {
   }
   if (vendor?.includes("datadog")) {
     return "datadog";
+  }
+  if (vendor?.includes("cloudflare")) {
+    return "cloudflare";
+  }
+  if (vendor?.includes("slack") || label.includes("slack")) {
+    return "slack";
+  }
+  if (vendor?.includes("salesforce") || label.includes("salesforce")) {
+    return "salesforce";
+  }
+  if (vendor?.includes("github") || label.includes("github")) {
+    return "github";
+  }
+  if (
+    vendor?.includes("google drive") ||
+    vendor?.includes("drive") ||
+    label.includes("google drive")
+  ) {
+    return "google-drive";
+  }
+  if (
+    vendor?.includes("google calendar") ||
+    vendor?.includes("calendar provider") ||
+    vendor?.includes("calendar") ||
+    label.includes("google calendar") ||
+    label.includes("calendar provider")
+  ) {
+    return "google-calendar";
+  }
+  if (
+    vendor?.includes("gmail") ||
+    vendor?.includes("email provider") ||
+    label.includes("gmail") ||
+    label.includes("email provider")
+  ) {
+    return "gmail";
+  }
+  if (vendor?.includes("notion") || label.includes("notion")) {
+    return "notion";
+  }
+  if (vendor?.includes("jira") || label.includes("jira")) {
+    return "jira";
+  }
+  if (vendor?.includes("whatsapp") || label.includes("whatsapp")) {
+    return "whatsapp";
+  }
+  if (vendor?.includes("postgres")) {
+    return "postgres";
+  }
+  if (vendor?.includes("redis")) {
+    return "redis";
+  }
+  if (vendor?.includes("kubernetes")) {
+    return "kubernetes";
   }
 
   return DEFAULT_ICON_BY_TYPE[node.type];

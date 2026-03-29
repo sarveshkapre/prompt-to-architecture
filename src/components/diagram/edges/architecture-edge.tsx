@@ -70,7 +70,7 @@ export function ArchitectureEdge({
       {(data?.primaryLabel || data?.secondaryLabel) && (
         <EdgeLabelRenderer>
           <div
-            className="nodrag nopan absolute -translate-x-1/2 -translate-y-1/2"
+            className="pointer-events-none nodrag nopan absolute -translate-x-1/2 -translate-y-1/2"
             style={{
               transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
             }}

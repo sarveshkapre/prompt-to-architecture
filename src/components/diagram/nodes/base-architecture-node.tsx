@@ -110,7 +110,7 @@ export function BaseArchitectureNode({ data, selected, flavor }: BaseNodeProps) 
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.72),transparent)]" />
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/30 bg-white/70 text-[var(--text-strong)] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] dark:bg-white/8 dark:text-white">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/40 bg-white/88 text-[var(--text-strong)] shadow-[inset_0_1px_0_rgba(255,255,255,0.72)] dark:bg-white/92 dark:text-[var(--text-strong)]">
             <ArchitectureIcon iconKey={node.iconKey} />
           </div>
           <div className="min-w-0">

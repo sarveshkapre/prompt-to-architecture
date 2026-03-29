@@ -86,6 +86,10 @@ button {
   background: transparent;
 }
 
+.react-flow__edgelabel-renderer {
+  pointer-events: none;
+}
+
 .react-flow__controls {
   border: 1px solid var(--panel-border);
   border-radius: 22px;

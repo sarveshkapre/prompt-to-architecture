@@ -11,7 +11,15 @@ import { InspectorPanel } from "@/components/workspace/inspector-panel";
 import { LeftRail } from "@/components/workspace/left-rail";
 import { PromptComposer } from "@/components/workspace/prompt-composer";
 import { TopBar } from "@/components/workspace/top-bar";
-import { exportCanvasPng, exportCanvasSvg, exportSpecJson, exportSpecMermaid } from "@/features/architecture/export";
+import {
+  exportCanvasJpeg,
+  exportCanvasPng,
+  exportCanvasSvg,
+  exportCanvasWebp,
+  exportSpecJson,
+  exportSpecMermaid,
+} from "@/features/architecture/export";
+import { EXAMPLE_PROMPTS } from "@/features/architecture/examples";
 import { useArchitectureStore } from "@/features/architecture/store";
 
 export function PromptToArchitectureApp() {
@@ -23,12 +31,37 @@ export function PromptToArchitectureApp() {
   const isGenerating = useArchitectureStore((state) => state.isGenerating);
   const error = useArchitectureStore((state) => state.error);
   const setError = useArchitectureStore((state) => state.setError);
+  const past = useArchitectureStore((state) => state.past);
   const undo = useArchitectureStore((state) => state.undo);
   const redo = useArchitectureStore((state) => state.redo);
   const setDirection = useArchitectureStore((state) => state.setDirection);
   const clearNodeOverrides = useArchitectureStore((state) => state.clearNodeOverrides);
   const canvasRef = useRef<HTMLDivElement>(null);
   const [commandOpen, setCommandOpen] = useState(false);
+  const defaultPrompt = EXAMPLE_PROMPTS[0]?.prompt ?? "";
+  const hasPendingPromptChanges = draftPrompt.trim() !== snapshot.prompt.trim();
+  const [hasHydrated, setHasHydrated] = useState(false);
+  const isWorkspaceLoaded =
+    past.length > 0 ||
+    snapshot.prompt !== defaultPrompt ||
+    snapshot.spec.metadata.title !== "SaaS Web App on AWS" ||
+    snapshot.spec.nodes.length !== 15;
+  const [composerCollapsed, setComposerCollapsed] = useState(isWorkspaceLoaded && !hasPendingPromptChanges);
+  const [bottomTrayCollapsed, setBottomTrayCollapsed] = useState(true);
+
+  useEffect(() => {
+    const unsubscribeHydrate = useArchitectureStore.persist.onHydrate(() => setHasHydrated(false));
+    const unsubscribeFinishHydration = useArchitectureStore.persist.onFinishHydration(() =>
+      setHasHydrated(true),
+    );
+
+    setHasHydrated(useArchitectureStore.persist.hasHydrated());
+
+    return () => {
+      unsubscribeHydrate();
+      unsubscribeFinishHydration();
+    };
+  }, []);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -41,6 +74,34 @@ export function PromptToArchitectureApp() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
+
+  useEffect(() => {
+    if (isWorkspaceLoaded && !hasPendingPromptChanges) {
+      setComposerCollapsed(true);
+      setBottomTrayCollapsed(true);
+    }
+  }, [hasPendingPromptChanges, isWorkspaceLoaded]);
+
+  if (!hasHydrated) {
+    return (
+      <div className="flex h-[100dvh] flex-col bg-[var(--shell-bg)] text-[var(--text-strong)]">
+        <div className="flex h-14 items-center justify-between border-b border-[var(--panel-border)] bg-[var(--shell-bg)]/88 px-4 backdrop-blur-xl">
+          <div>
+            <div className="font-[family-name:var(--font-display)] text-[18px] tracking-tight text-[var(--text-strong)]">
+              Prompt-to-Architecture
+            </div>
+            <div className="text-xs text-[var(--text-muted)]">Restoring workspace</div>
+          </div>
+        </div>
+        <div className="flex min-h-0 flex-1 items-center justify-center">
+          <div className="rounded-[32px] border border-[var(--panel-border)] bg-[var(--panel-bg)]/92 px-6 py-5 text-sm text-[var(--text-soft)] shadow-[0_24px_70px_rgba(15,23,42,0.18)] backdrop-blur-xl">
+            Restoring your last diagram…
+          </div>
+        </div>
+        <Toaster richColors position="top-right" />
+      </div>
+    );
+  }
 
   async function handleGenerate() {
     if (!draftPrompt.trim()) {
@@ -70,6 +131,8 @@ export function PromptToArchitectureApp() {
 
       const payload = await response.json();
       applyGenerationResult(payload, draftPrompt);
+      setComposerCollapsed(true);
+      setBottomTrayCollapsed(true);
       toast.success(payload.demoMode ? "Loaded local fixture diagram." : "Architecture generated.");
     } catch (generationError) {
       const message =
@@ -78,6 +141,16 @@ export function PromptToArchitectureApp() {
       toast.error(message);
     } finally {
       setGenerating(false);
+    }
+  }
+
+  async function handleExport(label: string, action: () => Promise<void> | void) {
+    try {
+      await action();
+      toast.success(`${label} exported.`);
+    } catch (exportError) {
+      const message = exportError instanceof Error ? exportError.message : `Could not export ${label}.`;
+      toast.error(message);
     }
   }
 
@@ -93,22 +166,58 @@ export function PromptToArchitectureApp() {
         onRedo={redo}
         onRelayout={clearNodeOverrides}
         onCommandPalette={() => setCommandOpen(true)}
-        onExportJson={() => exportSpecJson(snapshot.spec)}
-        onExportMermaid={() => exportSpecMermaid(snapshot.spec)}
-        onExportPng={() => canvasRef.current && void exportCanvasPng(canvasRef.current)}
-        onExportSvg={() => canvasRef.current && void exportCanvasSvg(canvasRef.current)}
+        onExportJson={() => void handleExport("JSON", () => exportSpecJson(snapshot.spec))}
+        onExportMermaid={() => void handleExport("Mermaid", () => exportSpecMermaid(snapshot.spec))}
+        onExportPng={() =>
+          void handleExport("PNG", () => {
+            if (!canvasRef.current) {
+              throw new Error("Canvas is not ready for PNG export.");
+            }
+            return exportCanvasPng(canvasRef.current, snapshot.spec);
+          })
+        }
+        onExportJpeg={() =>
+          void handleExport("JPEG", () => {
+            if (!canvasRef.current) {
+              throw new Error("Canvas is not ready for JPEG export.");
+            }
+            return exportCanvasJpeg(canvasRef.current, snapshot.spec);
+          })
+        }
+        onExportWebp={() =>
+          void handleExport("WebP", () => {
+            if (!canvasRef.current) {
+              throw new Error("Canvas is not ready for WebP export.");
+            }
+            return exportCanvasWebp(canvasRef.current, snapshot.spec);
+          })
+        }
+        onExportSvg={() =>
+          void handleExport("SVG", () => {
+            if (!canvasRef.current) {
+              throw new Error("Canvas is not ready for SVG export.");
+            }
+            return exportCanvasSvg(canvasRef.current, snapshot.spec);
+          })
+        }
       />
 
       <div className="relative flex min-h-0 flex-1">
         <LeftRail />
 
         <div className="relative flex min-w-0 flex-1 flex-col">
-          <div className="absolute inset-x-0 top-5 z-20 flex justify-center px-5">
+          <div className="pointer-events-none absolute inset-x-0 top-5 z-20 flex justify-center px-5">
             <PromptComposer
               prompt={draftPrompt}
+              collapsed={composerCollapsed}
               generating={isGenerating}
-              onPromptChange={setDraftPrompt}
+              hasPendingChanges={hasPendingPromptChanges}
+              onPromptChange={(value) => {
+                setComposerCollapsed(false);
+                setDraftPrompt(value);
+              }}
               onGenerate={handleGenerate}
+              onCollapsedChange={setComposerCollapsed}
             />
           </div>
 
@@ -121,9 +230,13 @@ export function PromptToArchitectureApp() {
 
           <div className="flex min-h-0 flex-1">
             <main className="relative min-w-0 flex-1">
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.08),_transparent_34%),linear-gradient(180deg,rgba(255,255,255,0.35),transparent_28%)] dark:bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.08),_transparent_34%),linear-gradient(180deg,rgba(255,255,255,0.02),transparent_28%)]" />
-              <div className="absolute inset-0 pt-[220px]">
-                <DiagramCanvas spec={snapshot.spec} canvasRef={canvasRef} />
+              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.08),_transparent_34%),linear-gradient(180deg,rgba(255,255,255,0.35),transparent_28%)] dark:bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.08),_transparent_34%),linear-gradient(180deg,rgba(255,255,255,0.02),transparent_28%)]" />
+              <div
+                className={`pointer-events-none absolute inset-0 ${composerCollapsed ? "pt-[208px]" : "pt-[220px]"}`}
+              >
+                <div className="pointer-events-auto h-full w-full">
+                  <DiagramCanvas spec={snapshot.spec} canvasRef={canvasRef} />
+                </div>
               </div>
             </main>
 
@@ -131,10 +244,42 @@ export function PromptToArchitectureApp() {
           </div>
 
           <BottomTray
-            onExportJson={() => exportSpecJson(snapshot.spec)}
-            onExportMermaid={() => exportSpecMermaid(snapshot.spec)}
-            onExportPng={() => canvasRef.current && void exportCanvasPng(canvasRef.current)}
-            onExportSvg={() => canvasRef.current && void exportCanvasSvg(canvasRef.current)}
+            onExportJson={() => void handleExport("JSON", () => exportSpecJson(snapshot.spec))}
+            onExportMermaid={() => void handleExport("Mermaid", () => exportSpecMermaid(snapshot.spec))}
+            onExportPng={() =>
+              void handleExport("PNG", () => {
+                if (!canvasRef.current) {
+                  throw new Error("Canvas is not ready for PNG export.");
+                }
+                return exportCanvasPng(canvasRef.current, snapshot.spec);
+              })
+            }
+            onExportJpeg={() =>
+              void handleExport("JPEG", () => {
+                if (!canvasRef.current) {
+                  throw new Error("Canvas is not ready for JPEG export.");
+                }
+                return exportCanvasJpeg(canvasRef.current, snapshot.spec);
+              })
+            }
+            onExportWebp={() =>
+              void handleExport("WebP", () => {
+                if (!canvasRef.current) {
+                  throw new Error("Canvas is not ready for WebP export.");
+                }
+                return exportCanvasWebp(canvasRef.current, snapshot.spec);
+              })
+            }
+            onExportSvg={() =>
+              void handleExport("SVG", () => {
+                if (!canvasRef.current) {
+                  throw new Error("Canvas is not ready for SVG export.");
+                }
+                return exportCanvasSvg(canvasRef.current, snapshot.spec);
+              })
+            }
+            collapsed={bottomTrayCollapsed}
+            onCollapsedChange={setBottomTrayCollapsed}
           />
         </div>
       </div>

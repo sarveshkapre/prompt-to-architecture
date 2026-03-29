@@ -1,7 +1,11 @@
 import { ARCHITECTURE_SCHEMA_VERSION, architectureSpecSchema } from "@/schema/architecture";
 import { computeArchitectureLayout } from "@/features/architecture/layout";
 import { normalizeArchitectureSpec } from "@/features/architecture/normalize";
-import { saasAwsSpec } from "@/examples/specs/library";
+import {
+  enterpriseAiAgentPlatformSpec,
+  enterpriseAiSupportSpec,
+  saasAwsSpec,
+} from "@/examples/specs/library";
 import { validateArchitectureSpec } from "@/features/architecture/validate";
 
 describe("architecture normalization", () => {
@@ -49,6 +53,58 @@ describe("architecture normalization", () => {
 
     expect(normalized.assumptions).toHaveLength(1);
     expect(normalized.assumptions[0]?.relatedIds).toContain("openai-api");
+  });
+
+  it("resolves official AWS service icons from vendor and label hints", () => {
+    const normalized = normalizeArchitectureSpec({
+      ...saasAwsSpec,
+      nodes: [
+        {
+          id: "api-entry",
+          label: "Amazon API Gateway",
+          type: "gateway",
+          vendor: "aws",
+          zoneId: "zone-public",
+          ports: [],
+          tags: [],
+        },
+      ],
+      edges: [],
+    });
+
+    expect(normalized.nodes[0]?.iconKey).toBe("aws.api-gateway");
+  });
+
+  it("resolves official enterprise connector icons from vendor hints", () => {
+    const normalized = normalizeArchitectureSpec({
+      ...saasAwsSpec,
+      nodes: [
+        {
+          id: "github-connector",
+          label: "GitHub",
+          type: "external-api",
+          vendor: "github",
+          zoneId: "zone-external",
+          external: true,
+          ports: [],
+          tags: [],
+        },
+        {
+          id: "calendar-connector",
+          label: "Google Calendar",
+          type: "external-api",
+          vendor: "google calendar",
+          zoneId: "zone-external",
+          external: true,
+          ports: [],
+          tags: [],
+        },
+      ],
+      edges: [],
+    });
+
+    expect(normalized.nodes[0]?.iconKey).toBe("github");
+    expect(normalized.nodes[1]?.iconKey).toBe("google-calendar");
   });
 });
 
@@ -103,6 +159,16 @@ describe("architecture validation", () => {
     const normalized = normalizeArchitectureSpec(saasAwsSpec);
     expect(() => architectureSpecSchema.parse(normalized)).not.toThrow();
   });
+
+  it("keeps the enterprise AI support fixture schema-valid after normalization", () => {
+    const normalized = normalizeArchitectureSpec(enterpriseAiSupportSpec);
+    expect(() => architectureSpecSchema.parse(normalized)).not.toThrow();
+  });
+
+  it("keeps the enterprise AI agent platform fixture schema-valid after normalization", () => {
+    const normalized = normalizeArchitectureSpec(enterpriseAiAgentPlatformSpec);
+    expect(() => architectureSpecSchema.parse(normalized)).not.toThrow();
+  });
 });
 
 describe("architecture layout", () => {
@@ -144,5 +210,30 @@ describe("architecture layout", () => {
       'Skipped edge "broken-edge" during layout because one endpoint is missing.',
     );
     expect(result.boxes.postgres).toBeDefined();
+  });
+
+  it("lays out the enterprise AI support fixture with all official-icon nodes intact", async () => {
+    const result = await computeArchitectureLayout(enterpriseAiSupportSpec, {
+      direction: enterpriseAiSupportSpec.metadata.direction,
+      connectorStyle: "orthogonal",
+      snapToGrid: true,
+    });
+
+    expect(Object.keys(result.boxes)).toHaveLength(enterpriseAiSupportSpec.nodes.length);
+    expect(result.boxes["openai-api"]).toBeDefined();
+    expect(result.boxes["paloalto-egress"]).toBeDefined();
+  });
+
+  it("lays out the enterprise AI agent platform fixture with connector-heavy topology intact", async () => {
+    const result = await computeArchitectureLayout(enterpriseAiAgentPlatformSpec, {
+      direction: enterpriseAiAgentPlatformSpec.metadata.direction,
+      connectorStyle: "orthogonal",
+      snapToGrid: true,
+    });
+
+    expect(Object.keys(result.boxes)).toHaveLength(enterpriseAiAgentPlatformSpec.nodes.length);
+    expect(result.boxes["mcp-gateway"]).toBeDefined();
+    expect(result.boxes["github"]).toBeDefined();
+    expect(result.boxes["google-drive"]).toBeDefined();
   });
 });

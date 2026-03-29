@@ -23,13 +23,7 @@ export function InspectorPanel() {
   const updateEdge = useArchitectureStore((state) => state.updateEdge);
 
   if (!selection.kind || !selection.id) {
-    return (
-      <aside className="w-[320px] border-l border-[var(--panel-border)] bg-[var(--shell-bg)]/84 p-5 backdrop-blur-xl">
-        <div className="text-sm text-[var(--text-muted)]">
-          Select a node, edge, or boundary to inspect and edit it.
-        </div>
-      </aside>
-    );
+    return null;
   }
 
   if (selection.kind === "node") {

@@ -117,14 +117,17 @@ pnpm start
 - Strict architecture schema with metadata, zones, groups, nodes, edges, legend, and audit metadata
 - Validation rules for missing refs, bad ports, suspicious exposure, and missing assumptions
 - Deterministic port-aware layout with ELK
+- Local official icon coverage for AWS services and major vendor integrations used in the shipped examples
 - Boundary and trust-zone rendering on the canvas
 - Manual edits for nodes, edges, labels, icons, direction, and raw JSON
-- Export to JSON, Mermaid, PNG, and SVG
+- Export to JSON, Mermaid, PNG, JPEG, WebP, and SVG
 - Local prompt/history persistence via Zustand
 
 ## Example Prompts Included
 
 - SaaS app on AWS
+- Enterprise AI customer support and workflow automation platform
+- Enterprise AI agent platform for internal workflows and secure connectors
 - RAG chatbot with vector database and OpenAI
 - Zero-trust enterprise network
 - Mobile backend with API gateway and observability
